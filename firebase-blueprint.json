@@ -1,0 +1,65 @@
+{
+  "entities": {
+    "Property": {
+      "title": "Property",
+      "description": "Represents a real estate property (Apartment, Land Plot, or House)",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Name of the property or project" },
+        "type": { "type": "string", "enum": ["apartment", "land", "house"], "description": "Type of property" },
+        "description": { "type": "string", "description": "Detailed description" },
+        "location": { "type": "string", "description": "Location details" },
+        "legalInfo": { "type": "string", "description": "Legal status information" },
+        "paymentSchedule": { "type": "string", "description": "Payment schedule details" },
+        "price": { "type": "number", "description": "Price or starting price" },
+        "images": { "type": "array", "items": { "type": "string" }, "description": "URLs of project images" },
+        "videoUrl": { "type": "string", "description": "URL of project video" },
+        "status": { "type": "string", "enum": ["available", "sold", "coming_soon"] },
+        "featured": { "type": "boolean", "description": "Whether to show on landing page" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "type", "description"]
+    },
+    "ContactRequest": {
+      "title": "ContactRequest",
+      "description": "Customer consultation request",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "message": { "type": "string" },
+        "propertyId": { "type": "string", "description": "ID of the property they are interested in" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "phone"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "General website content settings",
+      "type": "object",
+      "properties": {
+        "heroTitle": { "type": "string" },
+        "heroSubtitle": { "type": "string" },
+        "aboutUs": { "type": "string" },
+        "contactPhone": { "type": "string" },
+        "contactEmail": { "type": "string" },
+        "address": { "type": "string" }
+      }
+    }
+  },
+  "firestore": {
+    "/properties/{propertyId}": {
+      "schema": "Property",
+      "description": "Collection of properties for sale"
+    },
+    "/contacts/{contactId}": {
+      "schema": "ContactRequest",
+      "description": "Collection of customer requests"
+    },
+    "/settings/general": {
+      "schema": "SiteSettings",
+      "description": "Global site settings"
+    }
+  }
+}

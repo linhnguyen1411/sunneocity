@@ -1,0 +1,22 @@
+{
+  "terminal.integrated.env.windows": {
+    "Path": "C:\\Program Files\\nodejs;${env:Path}"
+  },
+  "terminal.integrated.defaultProfile.windows": "PowerShell",
+  "terminal.integrated.profiles.windows": {
+    "PowerShell": {
+      "source": "PowerShell",
+      "icon": "terminal-powershell",
+      "args": [
+        "-NoExit",
+        "-Command",
+        "$n=(Join-Path $env:ProgramFiles 'nodejs');if(Test-Path (Join-Path $n 'node.exe')){$env:Path=$n+';'+$env:Path}"
+      ]
+    },
+    "Command Prompt": {
+      "path": "C:\\Windows\\System32\\cmd.exe",
+      "args": ["/k", "set \"PATH=C:\\Program Files\\nodejs;%PATH%\""],
+      "icon": "terminal-cmd"
+    }
+  }
+}

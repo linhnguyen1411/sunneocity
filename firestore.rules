@@ -1,0 +1,93 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: properties
+    // Fields:
+    //   - name: string (required)
+    //   - type: string (required, enum: apartment, land, house)
+    //   - description: string (required)
+    //   - location: string
+    //   - legalInfo: string
+    //   - paymentSchedule: string
+    //   - price: number
+    //   - images: list of strings
+    //   - videoUrl: string
+    //   - status: string (enum: available, sold, coming_soon)
+    //   - featured: bool
+    //   - updatedAt: timestamp
+    //
+    // Collection: contacts
+    // Fields:
+    //   - name: string (required)
+    //   - phone: string (required)
+    //   - email: string
+    //   - message: string
+    //   - propertyId: string
+    //   - createdAt: timestamp
+    //
+    // Collection: settings
+    // Document: general
+    // Fields:
+    //   - heroTitle: string
+    //   - heroSubtitle: string
+    //   - aboutUs: string
+    //   - contactPhone: string
+    //   - contactEmail: string
+    //   - address: string
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (request.auth.token.email == "linh.nguyenphanhoang@gmail.com" && request.auth.token.email_verified == true);
+    }
+
+    function isValidProperty(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() < 200 &&
+             data.type in ['apartment', 'land', 'house'] &&
+             data.description is string && data.description.size() < 5000 &&
+             (!('price' in data) || data.price is number) &&
+             (!('images' in data) || data.images is list) &&
+             (!('videoUrl' in data) || data.videoUrl is string);
+    }
+
+    function isValidContact(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 15 &&
+             (!('email' in data) || (data.email is string && data.email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"))) &&
+             (!('message' in data) || data.message is string && data.message.size() < 1000);
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /properties/{propertyId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidProperty(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /contacts/{contactId} {
+      allow create: if isValidContact(request.resource.data);
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}
