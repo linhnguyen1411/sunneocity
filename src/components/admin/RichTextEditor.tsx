@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '../ui/button';
 import { uploadAdminImage } from '../../lib/api';
 import { toast } from 'sonner';
@@ -31,19 +31,43 @@ export default function RichTextEditor({
   const editorRef = useRef<HTMLDivElement | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [uploading, setUploading] = useState(false);
-  const initialHtml = useMemo(() => createInitialHtml(value), [value]);
 
+  // Tracks whether the latest value change originated from user input inside this editor.
+  // When true, skip syncing the DOM from the value prop to avoid resetting cursor position.
+  const isInternalChangeRef = useRef(false);
+
+  // Mount only: set initial HTML from value prop.
   useEffect(() => {
     const el = editorRef.current;
     if (!el) return;
-    if (el.innerHTML !== initialHtml) {
-      el.innerHTML = initialHtml;
+    el.innerHTML = createInitialHtml(value);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Sync from external value changes (e.g. data loaded from API, external reset).
+  // Skipped when the change was triggered by the user typing inside this editor.
+  useEffect(() => {
+    if (isInternalChangeRef.current) {
+      isInternalChangeRef.current = false;
+      return;
     }
-  }, [initialHtml]);
+    const el = editorRef.current;
+    if (!el) return;
+    const html = createInitialHtml(value);
+    if (el.innerHTML !== html) {
+      el.innerHTML = html;
+    }
+  }, [value]);
+
+  const handleInput = () => {
+    isInternalChangeRef.current = true;
+    onChange(editorRef.current?.innerHTML || '');
+  };
 
   const run = (command: string, commandValue?: string) => {
     editorRef.current?.focus();
     document.execCommand(command, false, commandValue);
+    isInternalChangeRef.current = true;
     onChange(editorRef.current?.innerHTML || '');
   };
 
@@ -99,7 +123,7 @@ export default function RichTextEditor({
         contentEditable
         className={`p-4 outline-none prose max-w-none ${minHeightClassName}`}
         data-placeholder={placeholder}
-        onInput={() => onChange(editorRef.current?.innerHTML || '')}
+        onInput={handleInput}
         suppressContentEditableWarning
       />
       <input
@@ -107,7 +131,7 @@ export default function RichTextEditor({
         type="file"
         accept="image/*"
         className="hidden"
-        onChange={(e) => onFileSelected(e.target.files?.[0])}
+        onChange={(e) => void onFileSelected(e.target.files?.[0])}
       />
     </div>
   );

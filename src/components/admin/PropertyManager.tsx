@@ -63,6 +63,8 @@ export default function PropertyManager() {
   const [overviewCategories, setOverviewCategories] = useState<OverviewCategory[]>([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingProperty, setEditingProperty] = useState<Property | null>(null);
+  // Prevent Dialog from closing while native file picker is open (Radix UI focus management issue)
+  const [filePickerOpen, setFilePickerOpen] = useState(false);
   const [formData, setFormData] = useState<Partial<Property>>({
     name: '',
     type: 'apartment',
@@ -89,6 +91,19 @@ export default function PropertyManager() {
   const [uploadingQuoteFile, setUploadingQuoteFile] = useState(false);
   const productImagesRef = useRef<HTMLInputElement | null>(null);
   const [uploadingProductImages, setUploadingProductImages] = useState(false);
+
+  // Open a hidden file input while preventing the Dialog from closing due to
+  // Radix UI's focus management (Dialog detects blur when native file picker opens).
+  const openFilePicker = (ref: React.RefObject<HTMLInputElement | null>) => {
+    setFilePickerOpen(true);
+    const onWindowFocus = () => {
+      // Native file picker closed — restore after a tick so onChange can fire first
+      setTimeout(() => setFilePickerOpen(false), 200);
+      window.removeEventListener('focus', onWindowFocus);
+    };
+    window.addEventListener('focus', onWindowFocus);
+    ref.current?.click();
+  };
 
   const loadProperties = useCallback(async () => {
     try {
@@ -247,7 +262,19 @@ export default function PropertyManager() {
               <Plus className="w-4 h-4" /> Thêm sản phẩm
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogContent
+            className="max-w-2xl max-h-[90vh] overflow-y-auto"
+            onPointerDownOutside={(e) => {
+              if (filePickerOpen || uploadingQuoteFile || uploadingPaymentProcess || uploadingProductImages) {
+                e.preventDefault();
+              }
+            }}
+            onInteractOutside={(e) => {
+              if (filePickerOpen || uploadingQuoteFile || uploadingPaymentProcess || uploadingProductImages) {
+                e.preventDefault();
+              }
+            }}
+          >
             <DialogHeader>
               <DialogTitle>{editingProperty ? 'Chỉnh sửa sản phẩm' : 'Thêm sản phẩm mới'}</DialogTitle>
             </DialogHeader>
@@ -397,7 +424,7 @@ export default function PropertyManager() {
                           type="button"
                           variant="outline"
                           disabled={uploadingPaymentProcess}
-                          onClick={() => paymentProcessRef.current?.click()}
+                          onClick={() => openFilePicker(paymentProcessRef)}
                         >
                           {uploadingPaymentProcess ? 'Đang tải...' : 'Upload'}
                         </Button>
@@ -439,7 +466,7 @@ export default function PropertyManager() {
                         type="button"
                         variant="outline"
                         disabled={uploadingQuoteFile}
-                        onClick={() => quoteFileRef.current?.click()}
+                        onClick={() => openFilePicker(quoteFileRef)}
                       >
                         {uploadingQuoteFile ? 'Đang tải...' : 'Upload'}
                       </Button>
@@ -485,7 +512,7 @@ export default function PropertyManager() {
                     type="button"
                     variant="outline"
                     disabled={uploadingProductImages}
-                    onClick={() => productImagesRef.current?.click()}
+                    onClick={() => openFilePicker(productImagesRef)}
                   >
                     {uploadingProductImages ? 'Đang tải...' : 'Upload ảnh'}
                   </Button>
