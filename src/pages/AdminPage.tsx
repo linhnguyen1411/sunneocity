@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Input } from '../components/ui/input';
@@ -28,6 +28,14 @@ export default function AdminPage() {
   const [loginError, setLoginError] = useState<string | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
   const [activeTab, setActiveTab] = useState<AdminTab>('site');
+
+  // Set admin page title without polluting public SEO
+  const prevTitle = useRef(document.title);
+  useEffect(() => {
+    const saved = prevTitle.current;
+    document.title = 'Admin Dashboard | Sun Property CMS';
+    return () => { document.title = saved; };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;

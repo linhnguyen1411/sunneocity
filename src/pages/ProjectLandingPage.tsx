@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useSeoMeta, DEFAULT_KEYWORDS, BASE_URL } from '../lib/seo';
 import Navbar from '../components/Navbar';
 import Hero from '../components/Hero';
 import Location from '../components/Location';
@@ -287,6 +288,20 @@ export default function ProjectLandingPage() {
     const types = inferTypesFromCategory(category);
     return filterPropertiesForCategory(properties, category, types);
   }, [category, properties, page]);
+
+  useSeoMeta({
+    title: category
+      ? `${category.name} – Fours Tower | Nam Đà Nẵng`
+      : 'Dự Án – Fours Tower | Nam Đà Nẵng',
+    description: category
+      ? `${category.description?.trim() || category.countLabel?.trim() || category.name} – Dự án tại Nam Đà Nẵng do Sun Property phát triển. ${page?.heroSubtitle?.trim() || ''}`.trim()
+      : `Chi tiết dự án Fours Tower – Tháp Bốn Mùa tại Nam Đà Nẵng do Sun Property phát triển.`,
+    keywords: category
+      ? `${category.name}, Fours Tower, ${DEFAULT_KEYWORDS}`
+      : DEFAULT_KEYWORDS,
+    ogImage: (page?.heroImageUrl?.trim() || category?.imageUrl?.trim()) || undefined,
+    canonical: category ? `${BASE_URL}/du-an/${encodeURIComponent(slug)}` : undefined,
+  });
 
   if (loading) {
     return (

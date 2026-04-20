@@ -12,6 +12,7 @@ import {
   fetchPublicOverview,
 } from '../lib/api';
 import { Property, SiteSettings, type LandingHomeLayout, type OverviewCategory, type OverviewMeta } from '../types';
+import { useSeoMeta, DEFAULT_DESCRIPTION, DEFAULT_KEYWORDS, BASE_URL } from '../lib/seo';
 
 function normalizeSettings(raw: Record<string, unknown>): SiteSettings {
   const showHeroPrimaryButton =
@@ -77,6 +78,16 @@ export default function LandingPage() {
   const [overviewMeta, setOverviewMeta] = useState<OverviewMeta | null>(null);
   const [overviewCategories, setOverviewCategories] = useState<OverviewCategory[] | null>(null);
   const [layout, setLayout] = useState<LandingHomeLayout>(defaultLandingLayout);
+
+  useSeoMeta({
+    title: 'Fours Tower – Tháp Bốn Mùa | Bất Động Sản Nam Đà Nẵng',
+    description: settings?.heroSubtitle?.trim()
+      ? `${settings.heroSubtitle.trim()} – ${DEFAULT_DESCRIPTION}`
+      : DEFAULT_DESCRIPTION,
+    keywords: DEFAULT_KEYWORDS,
+    ogImage: settings?.heroImageUrl?.trim() || undefined,
+    canonical: `${BASE_URL}/`,
+  });
 
   useEffect(() => {
     let cancelled = false;
